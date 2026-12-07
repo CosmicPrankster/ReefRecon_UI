@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reef-Recon</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="scroll-container">
+
+    <section class="screen" id="screen-photos">
+      <div class="screen-inner">
+        <div class="carousel" id="photo-carousel" data-kind="media"></div>
+        <div class="side-text">
+          <h2 class="screen-heading"></h2>
+          <p class="caption"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-audio">
+      <div class="screen-inner">
+        <div class="audio-col">
+          <div class="player">
+            <button class="play-btn" id="play-btn" aria-label="Play">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>
+            <div class="scrub-track" id="scrub-track">
+              <div class="scrub-fill" id="scrub-fill"></div>
+              <div class="scrub-handle" id="scrub-handle"></div>
+            </div>
+          </div>
+          <div class="spectrogram-box">
+            <img id="spectrogram-img" alt="Spectrogram">
+          </div>
+          <audio id="audio-el" preload="auto"></audio>
+        </div>
+        <div class="side-text">
+          <h2 class="screen-heading"></h2>
+          <p class="caption"></p>
+          <div class="toggle-wrap">
+            <button class="toggle" id="process-toggle" role="switch" aria-checked="false">
+              <span class="toggle-knob"></span>
+            </button>
+            <div class="toggle-labels">
+              <span id="label-unprocessed">unprocessed</span>
+              <span id="label-processed">processed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-learnings">
+      <div class="screen-inner reverse">
+        <div class="side-text">
+          <h2 class="screen-heading"></h2>
+          <div class="divider"></div>
+        </div>
+        <div class="carousel" id="learnings-carousel" data-kind="text"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-systems">
+      <div class="screen-inner column">
+        <h2 class="screen-heading center"></h2>
+        <div class="systems-row" id="systems-row"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="scroll-hint" id="scroll-hint">scroll</div>
+
+  <script src="js/content.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -31,15 +31,21 @@
               <div class="scrub-handle" id="scrub-handle"></div>
             </div>
           </div>
-          <div class="spectrogram-box">
+          <div class="spectrogram-box" id="spectrogram-box">
             <img id="spectrogram-img" alt="Spectrogram">
+            <div class="spectrogram-playhead" id="spectrogram-playhead"></div>
           </div>
           <audio id="audio-el" preload="auto"></audio>
+          <div class="carousel-nav track-nav">
+            <button class="carousel-arrow" id="track-prev" aria-label="Previous track">&lsaquo;</button>
+            <div class="carousel-dots" id="track-dots"></div>
+            <button class="carousel-arrow" id="track-next" aria-label="Next track">&rsaquo;</button>
+          </div>
         </div>
         <div class="side-text">
           <h2 class="screen-heading"></h2>
-          <p class="caption"></p>
-          <div class="toggle-wrap">
+          <p class="caption" id="track-caption"></p>
+          <div class="toggle-wrap" id="toggle-wrap">
             <button class="toggle" id="process-toggle" role="switch" aria-checked="false">
               <span class="toggle-knob"></span>
             </button>
@@ -48,6 +54,7 @@
               <span id="label-processed">processed</span>
             </div>
           </div>
+          <p class="no-toggle-note hidden" id="no-toggle-note">No processed version for this recording.</p>
         </div>
       </div>
     </section>

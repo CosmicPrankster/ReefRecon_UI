@@ -11,20 +11,38 @@ function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+const PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
+
 // ---------- Generic stacked carousel ----------
-// kind: "media" (image/video items) or "text" (plain strings)
-function createCarousel(container, items, kind) {
+// kind: "media" (image/video/youtube items, each optionally with a caption)
+//       "text"  (items are { image, text })
+// onChange(item, index) is called whenever the active card changes
+// (including once at setup), so a screen can show a per-item caption.
+function createCarousel(container, items, kind, onChange) {
   if (!items || items.length === 0) return;
 
   const cardEls = items.map((item) => {
     let content;
     if (kind === "media") {
-      content = item.type === "video"
-        ? el("video", { src: item.src, muted: "", playsinline: "", loop: "" })
-        : el("img", { src: item.src, alt: item.alt || "" });
+      if (item.type === "youtube") {
+        content = el("iframe", {
+          src: `https://www.youtube-nocookie.com/embed/${item.id}`,
+          title: item.caption || "video",
+          frameborder: "0",
+          allow: "accelerometer; encrypted-media; gyroscope; picture-in-picture",
+          allowfullscreen: "",
+        });
+      } else if (item.type === "video") {
+        content = el("video", { src: item.src, muted: "", playsinline: "", loop: "" });
+      } else {
+        content = el("img", { src: item.src, alt: item.alt || "" });
+      }
     } else {
-      content = el("div", { class: "text-slide" }, []);
-      content.textContent = item;
+      const img = el("img", { src: item.image, alt: "" });
+      const overlay = el("div", { class: "text-slide-overlay" });
+      overlay.textContent = item.text;
+      content = el("div", { class: "text-slide" }, [img, overlay]);
     }
     return el("div", { class: "carousel-card" }, [content]);
   });
@@ -60,6 +78,7 @@ function createCarousel(container, items, kind) {
       }
     });
     dotEls.forEach((d, i) => d.classList.toggle("active", i === active));
+    if (onChange) onChange(items[active], active);
   }
 
   function go(delta) {
@@ -83,43 +102,72 @@ function createCarousel(container, items, kind) {
   render();
 }
 
-// ---------- Audio + spectrogram screen ----------
+// ---------- Audio + spectrogram screen (multiple tracks) ----------
 function setupAudioScreen() {
-  const data = SITE_CONTENT.audioSpectrogram;
+  const tracks = SITE_CONTENT.audioTracks;
   const audio = document.getElementById("audio-el");
   const img = document.getElementById("spectrogram-img");
+  const spectrogramBox = document.getElementById("spectrogram-box");
+  const playhead = document.getElementById("spectrogram-playhead");
   const playBtn = document.getElementById("play-btn");
-  const track = document.getElementById("scrub-track");
+  const scrubTrack = document.getElementById("scrub-track");
   const fill = document.getElementById("scrub-fill");
   const handle = document.getElementById("scrub-handle");
   const toggle = document.getElementById("process-toggle");
+  const toggleWrap = document.getElementById("toggle-wrap");
+  const noToggleNote = document.getElementById("no-toggle-note");
   const labelUnprocessed = document.getElementById("label-unprocessed");
   const labelProcessed = document.getElementById("label-processed");
+  const captionEl = document.getElementById("track-caption");
+  const prevBtn = document.getElementById("track-prev");
+  const nextBtn = document.getElementById("track-next");
+  const dotsWrap = document.getElementById("track-dots");
 
-  let state = data.unprocessed;
+  const dotEls = tracks.map(() => el("span", { class: "carousel-dot" }));
+  dotEls.forEach((d) => dotsWrap.appendChild(d));
 
-  function applyState() {
-    const wasPlaying = !audio.paused;
-    audio.pause();
-    audio.src = state.audio;
-    audio.currentTime = 0;
-    img.src = state.spectrogram;
-    fill.style.width = "0%";
-    handle.style.left = "0%";
-    playBtn.classList.remove("is-playing");
-    playBtn.innerHTML = PLAY_ICON;
-    labelUnprocessed.classList.toggle("active", state === data.unprocessed);
-    labelProcessed.classList.toggle("active", state === data.processed);
+  let trackIndex = 0;
+  let processed = false; // which version of the current track is selected
+
+  function currentVersion() {
+    const t = tracks[trackIndex];
+    return processed && t.hasToggle ? t.processed : t.unprocessed;
   }
 
-  applyState();
+  function applyVersion() {
+    const t = tracks[trackIndex];
+    const v = currentVersion();
+    audio.pause();
+    audio.src = v.audio;
+    audio.currentTime = 0;
+    img.src = v.spectrogram;
+    fill.style.width = "0%";
+    handle.style.left = "0%";
+    playhead.style.left = "0%";
+    playBtn.classList.remove("is-playing");
+    playBtn.innerHTML = PLAY_ICON;
+
+    captionEl.textContent = t.caption || "";
+    toggleWrap.classList.toggle("hidden", !t.hasToggle);
+    noToggleNote.classList.toggle("hidden", t.hasToggle);
+    toggle.setAttribute("aria-checked", String(processed));
+    labelUnprocessed.classList.toggle("active", !processed);
+    labelProcessed.classList.toggle("active", processed);
+    dotEls.forEach((d, i) => d.classList.toggle("active", i === trackIndex));
+  }
+
+  function goTrack(delta) {
+    trackIndex = (trackIndex + delta + tracks.length) % tracks.length;
+    processed = false;
+    applyVersion();
+  }
+
+  prevBtn.addEventListener("click", () => goTrack(-1));
+  nextBtn.addEventListener("click", () => goTrack(1));
 
   playBtn.addEventListener("click", () => {
-    if (audio.paused) {
-      audio.play().catch(() => {});
-    } else {
-      audio.pause();
-    }
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
   });
 
   audio.addEventListener("play", () => {
@@ -140,35 +188,40 @@ function setupAudioScreen() {
     const pct = (audio.currentTime / audio.duration) * 100;
     fill.style.width = pct + "%";
     handle.style.left = pct + "%";
+    playhead.style.left = pct + "%";
   });
 
   function scrubTo(clientX) {
-    const rect = track.getBoundingClientRect();
+    const rect = scrubTrack.getBoundingClientRect();
     const pct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     if (audio.duration) audio.currentTime = pct * audio.duration;
   }
 
-  track.addEventListener("pointerdown", (e) => {
-    scrubTo(e.clientX);
-    const move = (ev) => scrubTo(ev.clientX);
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
+  function dragSeek(getClientX) {
+    return (e) => {
+      scrubTo(getClientX(e));
+      const move = (ev) => scrubTo(getClientX(ev));
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
     };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  });
+  }
+
+  scrubTrack.addEventListener("pointerdown", dragSeek((e) => e.clientX));
+  // Scrub through the spectrogram itself, in sync with the audio.
+  spectrogramBox.addEventListener("pointerdown", dragSeek((e) => e.clientX));
 
   toggle.addEventListener("click", () => {
-    const checked = toggle.getAttribute("aria-checked") === "true";
-    toggle.setAttribute("aria-checked", String(!checked));
-    state = checked ? data.unprocessed : data.processed;
-    applyState();
+    if (!tracks[trackIndex].hasToggle) return;
+    processed = !processed;
+    applyVersion();
   });
-}
 
-const PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
-const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
+  applyVersion();
+}
 
 // ---------- Systems: expand + flip ----------
 function setupSystems() {
@@ -186,8 +239,23 @@ function setupSystems() {
       el("img", { src: sys.image, alt: sys.title }),
       (() => { const t = el("div", { class: "system-title" }); t.textContent = sys.title; return t; })(),
     ]);
-    const back = el("div", { class: "system-face back" });
-    back.textContent = sys.backText;
+
+    const backChildren = [];
+    if (sys.backIntro) {
+      const p = el("p", { class: "back-intro" });
+      p.textContent = sys.backIntro;
+      backChildren.push(p);
+    }
+    if (sys.backBullets && sys.backBullets.length) {
+      const ul = el("ul", { class: "back-bullets" });
+      sys.backBullets.forEach((b) => {
+        const li = el("li");
+        li.textContent = b;
+        ul.appendChild(li);
+      });
+      backChildren.push(ul);
+    }
+    const back = el("div", { class: "system-face back" }, backChildren);
 
     const inner = el("div", { class: "system-card-inner" }, [front, back]);
     const card = el("div", { class: "system-card" }, [inner]);
@@ -210,8 +278,8 @@ function setupSystems() {
     backdrop.classList.add("visible");
 
     const last = {
-      width: Math.min(window.innerWidth * 0.8, 560),
-      height: Math.min(window.innerHeight * 0.8, 560),
+      width: Math.min(window.innerWidth * 0.85, 640),
+      height: Math.min(window.innerHeight * 0.85, 640),
     };
     last.top = (window.innerHeight - last.height) / 2;
     last.left = (window.innerWidth - last.width) / 2;
@@ -223,7 +291,6 @@ function setupSystems() {
       width: first.width + "px",
       height: first.height + "px",
     });
-    // eslint-disable-next-line no-unused-expressions
     card.offsetHeight; // force reflow
     // ...then transition it to the centered, enlarged target.
     Object.assign(card.style, {
@@ -282,7 +349,6 @@ function setupSystems() {
 function populateText() {
   const sections = [
     ["#screen-photos", SITE_CONTENT.photoCarousel],
-    ["#screen-audio", SITE_CONTENT.audioSpectrogram],
     ["#screen-learnings", SITE_CONTENT.learningsCarousel],
     ["#screen-systems", { heading: "Systems" }],
   ];
@@ -290,15 +356,22 @@ function populateText() {
     const root = document.querySelector(sel);
     const heading = root.querySelector(".screen-heading");
     if (heading && data.heading) heading.textContent = data.heading;
-    const caption = root.querySelector(".caption");
-    if (caption && data.caption) caption.textContent = data.caption;
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   populateText();
-  createCarousel(document.getElementById("photo-carousel"), SITE_CONTENT.photoCarousel.items, "media");
+
+  const photoCaption = document.querySelector("#screen-photos .caption");
+  createCarousel(
+    document.getElementById("photo-carousel"),
+    SITE_CONTENT.photoCarousel.items,
+    "media",
+    (item) => { photoCaption.textContent = item.caption || ""; },
+  );
+
   createCarousel(document.getElementById("learnings-carousel"), SITE_CONTENT.learningsCarousel.items, "text");
+
   setupAudioScreen();
   setupSystems();
 

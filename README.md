@@ -37,8 +37,10 @@ Everything content-related lives in **`js/content.js`**:
   for a recording that only has one version — the toggle switch is
   hidden automatically and a small note explains why. Use the arrows
   below the player to move between tracks.
-- **Learnings carousel** (`learningsCarousel.items`) — each is
-  `{ image, text }`, shown as a photo with the text overlaid.
+- **Learnings carousel** (`learningsCarousel.items`) — same shape as
+  the photo carousel (`{ type: "image", src, caption }`). The photo is
+  shown in the stack; the caption appears beneath the "Learnings"
+  heading, numbered automatically (1., 2., 3., ...) by its position.
 - **Systems** (`systems`) — each is
   `{ title, image, backIntro, backBullets }`. `image` is the front of
   the card; `backIntro` (a short paragraph) and `backBullets` (a list)
@@ -67,7 +69,9 @@ summary under the **Actions** tab.
 - **Carousels**: tap the arrow buttons below a stack, or swipe/drag
   left-right on the stack itself, to cycle through its cards. A
   YouTube slide's own controls take over clicks/drags inside the
-  video itself, so use the arrows to move past it.
+  video itself, so use the arrows to move past it. Whichever YouTube
+  slide is currently on top autoplays (muted); it pauses automatically
+  once you move to another slide.
 - **Audio + spectrogram**: the play button and scrub bar work as
   normal; clicking/dragging directly on the spectrogram image seeks
   the audio too (a thin gold line tracks playback position across it).

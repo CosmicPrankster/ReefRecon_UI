@@ -14,40 +14,82 @@ function el(tag, attrs = {}, children = []) {
 const PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
 
+// ---------- YouTube IFrame Player API (loaded once, lazily) ----------
+let ytApiPromise = null;
+function loadYouTubeAPI() {
+  if (ytApiPromise) return ytApiPromise;
+  ytApiPromise = new Promise((resolve) => {
+    if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+    const previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (previous) previous();
+      resolve(window.YT);
+    };
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  });
+  return ytApiPromise;
+}
+
 // ---------- Generic stacked carousel ----------
-// kind: "media" (image/video/youtube items, each optionally with a caption)
-//       "text"  (items are { image, text })
+// items: { type: "image"|"video"|"youtube", src/id, alt, caption }
 // onChange(item, index) is called whenever the active card changes
 // (including once at setup), so a screen can show a per-item caption.
-function createCarousel(container, items, kind, onChange) {
+function createCarousel(container, items, onChange) {
   if (!items || items.length === 0) return;
 
   const cardEls = items.map((item) => {
     let content;
-    if (kind === "media") {
-      if (item.type === "youtube") {
-        content = el("iframe", {
-          src: `https://www.youtube-nocookie.com/embed/${item.id}`,
-          title: item.caption || "video",
-          frameborder: "0",
-          allow: "accelerometer; encrypted-media; gyroscope; picture-in-picture",
-          allowfullscreen: "",
-        });
-      } else if (item.type === "video") {
-        content = el("video", { src: item.src, muted: "", playsinline: "", loop: "" });
-      } else {
-        content = el("img", { src: item.src, alt: item.alt || "" });
-      }
+    if (item.type === "youtube") {
+      content = el("div", { class: "yt-player" });
+    } else if (item.type === "video") {
+      content = el("video", { src: item.src, muted: "", playsinline: "", loop: "" });
     } else {
-      const img = el("img", { src: item.image, alt: "" });
-      const overlay = el("div", { class: "text-slide-overlay" });
-      overlay.textContent = item.text;
-      content = el("div", { class: "text-slide" }, [img, overlay]);
+      content = el("img", { src: item.src, alt: item.alt || "" });
     }
-    return el("div", { class: "carousel-card" }, [content]);
+    const card = el("div", { class: "carousel-card" }, [content]);
+
+    if (item.type === "video") {
+      card._onActivate = () => content.play().catch(() => {});
+      card._onDeactivate = () => content.pause();
+    } else if (item.type === "youtube") {
+      card._onActivate = () => {
+        if (card._ytPlayer) {
+          card._ytPlayer.mute();
+          card._ytPlayer.playVideo();
+        } else {
+          card._pendingAutoplay = true;
+        }
+      };
+      card._onDeactivate = () => {
+        card._pendingAutoplay = false;
+        if (card._ytPlayer) card._ytPlayer.pauseVideo();
+      };
+    }
+    return card;
   });
 
   cardEls.forEach((c) => container.appendChild(c));
+
+  // Create YouTube players only after their cards are in the live DOM.
+  items.forEach((item, i) => {
+    if (item.type !== "youtube") return;
+    const card = cardEls[i];
+    const target = card.querySelector(".yt-player");
+    loadYouTubeAPI().then((YT) => {
+      card._ytPlayer = new YT.Player(target, {
+        videoId: item.id,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: (e) => {
+            e.target.mute();
+            if (card._pendingAutoplay) e.target.playVideo();
+          },
+        },
+      });
+    });
+  });
 
   const nav = el("div", { class: "carousel-nav" });
   const prevBtn = el("button", { class: "carousel-arrow", "aria-label": "Previous" });
@@ -71,11 +113,8 @@ function createCarousel(container, items, kind, onChange) {
       const offset = (i - active + n) % n;
       const pos = offset <= 2 ? String(offset) : "hidden";
       card.dataset.pos = pos;
-      const video = card.querySelector("video");
-      if (video) {
-        if (offset === 0) video.play().catch(() => {});
-        else video.pause();
-      }
+      if (offset === 0) { if (card._onActivate) card._onActivate(); }
+      else if (card._onDeactivate) card._onDeactivate();
     });
     dotEls.forEach((d, i) => d.classList.toggle("active", i === active));
     if (onChange) onChange(items[active], active);
@@ -278,8 +317,8 @@ function setupSystems() {
     backdrop.classList.add("visible");
 
     const last = {
-      width: Math.min(window.innerWidth * 0.85, 640),
-      height: Math.min(window.innerHeight * 0.85, 640),
+      width: Math.min(window.innerWidth * 0.85, 760),
+      height: Math.min(window.innerHeight * 0.85, 760),
     };
     last.top = (window.innerHeight - last.height) / 2;
     last.left = (window.innerWidth - last.width) / 2;
@@ -349,6 +388,7 @@ function setupSystems() {
 function populateText() {
   const sections = [
     ["#screen-photos", SITE_CONTENT.photoCarousel],
+    ["#screen-audio", { heading: SITE_CONTENT.audioHeading }],
     ["#screen-learnings", SITE_CONTENT.learningsCarousel],
     ["#screen-systems", { heading: "Systems" }],
   ];
@@ -366,11 +406,15 @@ document.addEventListener("DOMContentLoaded", () => {
   createCarousel(
     document.getElementById("photo-carousel"),
     SITE_CONTENT.photoCarousel.items,
-    "media",
     (item) => { photoCaption.textContent = item.caption || ""; },
   );
 
-  createCarousel(document.getElementById("learnings-carousel"), SITE_CONTENT.learningsCarousel.items, "text");
+  const learningsCaption = document.getElementById("learnings-caption");
+  createCarousel(
+    document.getElementById("learnings-carousel"),
+    SITE_CONTENT.learningsCarousel.items,
+    (item, index) => { learningsCaption.textContent = `${index + 1}. ${item.caption || ""}`; },
+  );
 
   setupAudioScreen();
   setupSystems();

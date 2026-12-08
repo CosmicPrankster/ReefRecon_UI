@@ -8,7 +8,7 @@ const SITE_CONTENT = {
     items: [
       { type: "youtube", id: "3t6m89hcHHs", caption: "Setup took 2 minutes" },
       { type: "youtube", id: "MEL-LG_AfUs", caption: "Placement was not uncomfortable although felt precarious and adds to overall kit." },
-      { type: "image", src: "assets/images/setup_img.png", alt: "Setup", caption: "" },
+      { type: "image", src: "assets/images/setup_img.png", alt: "Setup", caption: "All in all, prep took 10 minutes before a dive." },
       { type: "youtube", id: "PABKH-Q1FBA", caption: "Entry felt precarious with hydrophone having to be held against chest" },
       { type: "youtube", id: "pwnLMFz5wsc", caption: "Kit was comfortable underwater not restricting movement. Adjusting volume was easy." },
       { type: "youtube", id: "CKBpUNACq8I", caption: "Cords hung low. Headphones played good sound level out." },
@@ -16,6 +16,8 @@ const SITE_CONTENT = {
       { type: "youtube", id: "9Is2haUbggc", caption: "Prototype was also tested in a context closer to snorkelling" },
     ],
   },
+
+  audioHeading: "Listening to the Reef",
 
   // Each track is one recording. hasToggle:true tracks have an
   // unprocessed/processed (_bal) pair; hasToggle:false tracks only
@@ -66,9 +68,9 @@ const SITE_CONTENT = {
   learningsCarousel: {
     heading: "Learnings",
     items: [
-      { image: "assets/images/learning1.JPG", text: "Perfect location and dedicated time is needed for the best progress of the work." },
-      { image: "assets/images/learning2.JPG", text: "Levels of audio depended heavily on time of day. Night dive at the feeding station was clearly loud and engaging. Other contexts were fleeting and didn't add much. Had great sound from a small feeding station at 1600 (not dusk) right off the shore but it wasn't recorded." },
-      { image: "assets/images/learning3.JPG", text: "Other divers were very interested in the concept but I suspect more because of the novelty. I believe this is from lack of awareness and attention towards underwater soundscapes. People hear noise until the sound is explained." },
+      { type: "image", src: "assets/images/learning1.JPG", caption: "Perfect location and dedicated time is needed for the best progress of the work." },
+      { type: "image", src: "assets/images/learning2.JPG", caption: "Levels of audio depended heavily on time of day. Night dive at the feeding station was clearly loud and engaging. Other contexts were fleeting and didn't add much. Had great sound from a small feeding station at 1600 (not dusk) right off the shore but it wasn't recorded." },
+      { type: "image", src: "assets/images/learning3.JPG", caption: "Other divers were very interested in the concept but I suspect more because of the novelty. I believe this is from lack of awareness and attention towards underwater soundscapes. People hear noise until the sound is explained." },
     ],
   },
 

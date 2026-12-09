@@ -20,7 +20,11 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--navy-900);
+  background-color: var(--navy-900);
+  background-image: url("../assets/images/bg-texture.svg");
+  background-repeat: repeat;
+  background-size: 760px 760px;
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--sans-font);
   overflow: hidden;
@@ -83,7 +87,12 @@ html, body {
 }
 
 .side-text {
-  flex: 1 1 320px;
+  /* flex-grow:0 - this column should hug its own text width (the
+     caption/body already have a max-width), not stretch to fill
+     whatever space is left next to the carousel. Growing it left the
+     actual text hugging the left edge of a much wider box, which read
+     as the whole page being left-aligned instead of centered. */
+  flex: 0 1 380px;
   min-width: 260px;
 }
 

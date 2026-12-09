@@ -84,9 +84,7 @@ const SITE_CONTENT = {
         body: "Other divers were really into the idea, but I think mostly for the novelty. Without someone telling you what you're hearing, it's just noise.",
       },
       {
-        // No distinct 4th photo was provided - reusing learning1.JPG as a
-        // placeholder. Swap in a real image here whenever you have one.
-        type: "image", src: "assets/images/learning1.JPG",
+        type: "image", src: "assets/images/learning4.png",
         headline: "The kit hid its own problems",
         body: "Turns out the hydrophone wasn't getting power, kit leaked. I don't have easy access to places where I can quick test some of this stuff (at the moment) and travelling to Tanzania each time is not feasible.",
       },

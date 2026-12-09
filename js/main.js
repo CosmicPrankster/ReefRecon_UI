@@ -335,8 +335,8 @@ function setupSystems() {
     backdrop.classList.add("visible");
 
     const last = {
-      width: Math.min(window.innerWidth * 0.8, 620),
-      height: Math.min(window.innerHeight * 0.8, 620),
+      width: Math.min(window.innerWidth * 0.8, 920),
+      height: Math.min(window.innerHeight * 0.8, 920),
     };
     last.top = (window.innerHeight - last.height) / 2;
     last.left = (window.innerWidth - last.width) / 2;

@@ -13,6 +13,12 @@
   --text-muted: #7fa3bd;
   --mono-font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --sans-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  /* Shared width for the text column next to a carousel, and for the
+     text within it - kept identical so the column never grows wider
+     than its own content (see .side-text for why that matters). Scales
+     with viewport width/height so it grows on large screens instead of
+     stopping at a fixed ceiling. */
+  --text-col: min(30vw, 60vh, 600px);
 }
 
 * { box-sizing: border-box; }
@@ -51,11 +57,11 @@ html, body {
 
 .screen-inner {
   width: 100%;
-  max-width: 1200px;
+  max-width: min(95vw, 2000px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.75rem;
+  gap: min(3.5vw, 3.5rem);
   flex-wrap: wrap;
 }
 
@@ -72,7 +78,7 @@ html, body {
   font-family: var(--mono-font);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 0.7vw + 0.6rem, 1.3rem);
   color: var(--text-muted);
   margin: 0 0 0.75rem;
 }
@@ -80,9 +86,9 @@ html, body {
 .screen-heading.center { text-align: center; }
 
 .caption {
-  font-size: 1.3rem;
+  font-size: clamp(1.2rem, 1.1vw + 0.8rem, 2rem);
   line-height: 1.45;
-  max-width: 380px;
+  max-width: var(--text-col);
   margin: 0;
 }
 
@@ -92,7 +98,7 @@ html, body {
      whatever space is left next to the carousel. Growing it left the
      actual text hugging the left edge of a much wider box, which read
      as the whole page being left-aligned instead of centered. */
-  flex: 0 1 380px;
+  flex: 0 1 var(--text-col);
   min-width: 260px;
 }
 
@@ -100,7 +106,10 @@ html, body {
 
 .carousel {
   position: relative;
-  width: min(42vw, 480px);
+  /* Scale with whichever of width/height is tighter, so this keeps
+     growing on large monitors instead of stopping at a fixed ceiling,
+     while still always fitting one screen. */
+  width: min(42vw, 95vh, 1100px);
   aspect-ratio: 3 / 2;
   flex: 0 0 auto;
 }
@@ -148,7 +157,7 @@ html, body {
 
 .carousel-nav {
   position: absolute;
-  bottom: -2.75rem;
+  bottom: -3.25rem;
   left: 0;
   right: 0;
   display: flex;
@@ -161,11 +170,11 @@ html, body {
   background: var(--navy-700);
   color: var(--ice);
   border: none;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: clamp(2.4rem, 1vw + 2rem, 3.2rem);
+  height: clamp(2.4rem, 1vw + 2rem, 3.2rem);
   border-radius: 50%;
   cursor: pointer;
-  font-size: 1.2rem;
+  font-size: clamp(1.1rem, 0.5vw + 0.95rem, 1.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,7 +199,8 @@ html, body {
 /* ---------- Audio / spectrogram screen ---------- */
 
 .audio-col {
-  flex: 1 1 460px;
+  flex: 1 1 420px;
+  max-width: min(46vw, 70vh, 980px);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -211,8 +221,8 @@ html, body {
   background: var(--gold);
   color: var(--navy-900);
   border: none;
-  width: 2.85rem;
-  height: 2.85rem;
+  width: clamp(2.6rem, 1.2vw + 2.1rem, 3.6rem);
+  height: clamp(2.6rem, 1.2vw + 2.1rem, 3.6rem);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -222,8 +232,8 @@ html, body {
 }
 
 .play-btn svg {
-  width: 22px;
-  height: 22px;
+  width: clamp(20px, 1vw + 16px, 28px);
+  height: clamp(20px, 1vw + 16px, 28px);
 }
 
 .scrub-track {
@@ -346,7 +356,7 @@ html, body {
 
 .divider {
   width: 100%;
-  max-width: 320px;
+  max-width: var(--text-col);
   height: 1px;
   background: var(--navy-600);
   margin-top: 1rem;
@@ -355,16 +365,16 @@ html, body {
 .learning-headline {
   margin: 1rem 0 0.4rem;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: clamp(1.2rem, 0.9vw + 0.85rem, 1.8rem);
   line-height: 1.35;
 }
 
 .learning-body {
   margin: 0;
-  font-size: 1rem;
+  font-size: clamp(0.95rem, 0.5vw + 0.75rem, 1.3rem);
   line-height: 1.5;
   color: var(--text-muted);
-  max-width: 380px;
+  max-width: var(--text-col);
 }
 
 /* ---------- Systems ---------- */
@@ -378,7 +388,7 @@ html, body {
 }
 
 .system-card {
-  width: min(24vw, 300px);
+  width: min(25vw, 48vh, 440px);
   aspect-ratio: 1;
   perspective: 1200px;
   cursor: pointer;

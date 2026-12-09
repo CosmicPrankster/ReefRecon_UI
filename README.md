@@ -37,14 +37,16 @@ Everything content-related lives in **`js/content.js`**:
   for a recording that only has one version — the toggle switch is
   hidden automatically and a small note explains why. Use the arrows
   below the player to move between tracks.
-- **Learnings carousel** (`learningsCarousel.items`) — same shape as
-  the photo carousel (`{ type: "image", src, caption }`). The photo is
-  shown in the stack; the caption appears beneath the "Learnings"
-  heading, numbered automatically (1., 2., 3., ...) by its position.
+- **Learnings carousel** (`learningsCarousel.items`) — each is
+  `{ type: "image", src, headline, body }`. The photo is shown in the
+  stack; `headline` (bold) and `body` appear beneath the "Learnings"
+  heading, numbered automatically (1., 2., 3., ...) by position.
 - **Systems** (`systems`) — each is
-  `{ title, image, backIntro, backBullets }`. `image` is the front of
-  the card; `backIntro` (a short paragraph) and `backBullets` (a list)
-  are shown after it expands and flips.
+  `{ title, image, backProblem, backBullets, backNext, backClosingLabel, backClosing }`.
+  `image` is the front of the card. The back (after it expands and
+  flips) shows, in order: the title, `backProblem` (bold), the
+  `backBullets` list, a "Next: …" line, and a closing line labeled by
+  `backClosingLabel` (e.g. "Your thoughts" or "From you").
 
 ## Viewing it locally
 

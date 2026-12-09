@@ -280,9 +280,14 @@ function setupSystems() {
     ]);
 
     const backChildren = [];
-    if (sys.backIntro) {
-      const p = el("p", { class: "back-intro" });
-      p.textContent = sys.backIntro;
+
+    const titleEl = el("p", { class: "back-title" });
+    titleEl.textContent = sys.title;
+    backChildren.push(titleEl);
+
+    if (sys.backProblem) {
+      const p = el("p", { class: "back-problem" });
+      p.textContent = sys.backProblem;
       backChildren.push(p);
     }
     if (sys.backBullets && sys.backBullets.length) {
@@ -294,6 +299,19 @@ function setupSystems() {
       });
       backChildren.push(ul);
     }
+
+    function backLine(label, text) {
+      if (!text) return;
+      const p = el("p", { class: "back-line" });
+      const strong = el("strong");
+      strong.textContent = `${label}: `;
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(text));
+      backChildren.push(p);
+    }
+    backLine("Next", sys.backNext);
+    backLine(sys.backClosingLabel || "Thoughts", sys.backClosing);
+
     const back = el("div", { class: "system-face back" }, backChildren);
 
     const inner = el("div", { class: "system-card-inner" }, [front, back]);
@@ -317,8 +335,8 @@ function setupSystems() {
     backdrop.classList.add("visible");
 
     const last = {
-      width: Math.min(window.innerWidth * 0.85, 760),
-      height: Math.min(window.innerHeight * 0.85, 760),
+      width: Math.min(window.innerWidth * 0.8, 620),
+      height: Math.min(window.innerHeight * 0.8, 620),
     };
     last.top = (window.innerHeight - last.height) / 2;
     last.left = (window.innerWidth - last.width) / 2;
@@ -413,7 +431,15 @@ document.addEventListener("DOMContentLoaded", () => {
   createCarousel(
     document.getElementById("learnings-carousel"),
     SITE_CONTENT.learningsCarousel.items,
-    (item, index) => { learningsCaption.textContent = `${index + 1}. ${item.caption || ""}`; },
+    (item, index) => {
+      learningsCaption.innerHTML = "";
+      const headline = el("p", { class: "learning-headline" });
+      headline.textContent = `${index + 1}. ${item.headline || ""}`;
+      const body = el("p", { class: "learning-body" });
+      body.textContent = item.body || "";
+      learningsCaption.appendChild(headline);
+      learningsCaption.appendChild(body);
+    },
   );
 
   setupAudioScreen();
